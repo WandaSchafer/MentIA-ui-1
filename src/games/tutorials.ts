@@ -130,6 +130,13 @@ export function tutorialFor(item: Pick<SessionItem, "exerciseType" | "params">):
       ],
     },
   };
+  if (type === "SYMBOL_SEARCH" && Number(item.params.phases ?? 1) > 1) {
+    const base = tutorials.SYMBOL_SEARCH;
+    return {
+      summary: `${base.summary} Atento: la consigna cambia. Cuando cambie, aparece una grilla nueva y tenés que buscar otro símbolo.`,
+      frames: [...base.frames, { title: "4. ¡Cambió la consigna!", caption: "Ahora buscás la R. Las E que veas ya no cuentan: si las tocás, resta.", tiles: tiles(["E", "R", "B", "R", "E", "F", "K", "R", "E"], [1, 3, 7]), grid: true, action: "Ahora: R" }],
+    };
+  }
   return tutorials[type];
 }
 
@@ -232,5 +239,11 @@ export function guidedStepsFor(item: Pick<SessionItem, "exerciseType" | "params"
       "Tocá solo los encendidos, porque tocar uno apagado resta un poco.",
     ],
   };
+  if (type === "SYMBOL_SEARCH") {
+    const extra: string[] = [];
+    if (Number(item.params.phases ?? 1) > 1) extra.push("En un momento la consigna cambia: vas a escuchar un aviso y ver qué buscar ahora. Desde ahí, el de antes ya no cuenta.");
+    if (item.params.timed === false) return [...steps.SYMBOL_SEARCH.slice(0, 3), "No hay apuro. Cuando ya no encuentres más, tocá «Listo, no hay más».", ...extra];
+    return [...steps.SYMBOL_SEARCH, ...extra];
+  }
   return steps[type];
 }
