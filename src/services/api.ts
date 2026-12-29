@@ -70,7 +70,10 @@ export type ExerciseType =
   // E2-20: se suman en el nivel 6 de su área.
   | "MEMORY_PAIRS"
   | "SYMBOL_SEARCH"
-  | "SPEED_MATCH";
+  | "SPEED_MATCH"
+  // E2-25: reacción, solo para el usuario común.
+  | "TIME_STOP"
+  | "TAP_LIGHT";
 
 /** `profiles`: perfiles a los que puede cambiar la cuenta, empezando por su tipo de cuenta (E2-02). */
 export interface TokenResponse { accessToken: string; tokenType: string; expiresIn: number; role: Role; profiles?: Role[] }

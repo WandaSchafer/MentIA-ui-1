@@ -113,6 +113,22 @@ export function tutorialFor(item: Pick<SessionItem, "exerciseType" | "params">):
         { title: "3. Seguí comparando", caption: "Después viene ■: es distinto al anterior (●). Tocá «Distinto». En la compu también podés usar las flechas.", tiles: tiles(["■"]), action: "Distinto ✓" },
       ],
     },
+    TIME_STOP: {
+      summary: "Tocá «Arrancar» y frená el reloj lo más cerca que puedas del segundo pedido. Cuanto más cerca, más puntaje. Son cinco intentos.",
+      frames: [
+        { title: "1. Mirá el objetivo", caption: "En este ejemplo hay que frenar en 7 segundos.", tiles: tiles(["0,00"]), action: "Arrancar" },
+        { title: "2. Seguí el reloj", caption: "El tiempo corre. En los niveles más altos el reloj se tapa y hay que seguir contando mentalmente.", tiles: tiles(["5,30"]) },
+        { title: "3. Frená", caption: "Frenó en 7,10: se pasó apenas, así que suma casi todo el puntaje.", tiles: tiles(["7,10"], [0]), action: "Frenar ✓" },
+      ],
+    },
+    TAP_LIGHT: {
+      summary: "Se enciende un cuadrado por vez. Tocalo antes de que se apague. Tocar uno apagado resta.",
+      frames: [
+        { title: "1. Esperá la luz", caption: "Todos los cuadrados están apagados. No sabés cuál se va a encender.", tiles: tiles(Array(9).fill("")), grid: true },
+        { title: "2. Tocala", caption: "Se encendió uno: tocalo rápido.", tiles: tiles(["", "", "", "", "", "⭐", "", "", ""], [5]), grid: true, action: "Toque en ⭐ ✓" },
+        { title: "3. Seguí con la próxima", caption: "Ahora se enciende en otro lugar. Si se apaga antes de que la toques, sigue la que viene.", tiles: tiles(["⭐", "", "", "", "", "", "", "", ""], [0]), grid: true },
+      ],
+    },
   };
   return tutorials[type];
 }
@@ -202,6 +218,18 @@ export function guidedStepsFor(item: Pick<SessionItem, "exerciseType" | "params"
       "El primero solo miralo y recordalo.",
       "Con cada símbolo nuevo, fijate si es igual al anterior. Tocá «Igual» o «Distinto».",
       "Hay poco tiempo para cada uno. Si no llegás, sigue el próximo. Equivocarse es parte de practicar.",
+    ],
+    TIME_STOP: [
+      "Arriba dice en qué segundo hay que frenar el reloj.",
+      "Tocá «Arrancar» y el reloj empieza a correr.",
+      "Cuando creas que llegó al segundo pedido, tocá «Frenar».",
+      "Cuanto más cerca quedes, más suma. Tenés cinco intentos y no hay apuro entre uno y otro.",
+    ],
+    TAP_LIGHT: [
+      "Vas a ver una tabla de cuadrados apagados.",
+      "Cada tanto se enciende uno. Tocalo antes de que se apague.",
+      "Si no llegás, no pasa nada: esperá la próxima luz.",
+      "Tocá solo los encendidos, porque tocar uno apagado resta un poco.",
     ],
   };
   return steps[type];
