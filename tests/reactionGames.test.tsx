@@ -75,6 +75,24 @@ describe("Frená justo", () => {
     expect(outcome.metrics).toEqual({ attempts: 2, perfect: 1, meanErrorMs: 290 });
   });
 
+  it("la rueda se completa en el objetivo, da otra vuelta si se pasa y no da pistas cuando se tapa", () => {
+    const part = (name: string) => document.querySelector(`.stop-wheel-${name}`)?.getAttribute("stroke-dasharray") ?? null;
+    play(item("TIME_STOP", params, content));
+    press("Arrancar");
+    advance(3500);
+    expect(Number(part("fill")!.split(" ")[0])).toBeCloseTo(50, 0);
+    expect(part("over")).toBeNull();
+    advance(4200);
+    brake();
+    expect(part("fill")).toBe("100 100");
+    expect(Number(part("over")!.split(" ")[0])).toBeCloseTo(10, 0);
+    cleanup();
+    play(item("TIME_STOP", { ...params, hideClock: true }, content));
+    press("Arrancar");
+    advance(3500);
+    expect(part("fill")).toBeNull();
+  });
+
   it("tapa el reloj y no muestra el tiempo hasta frenar", () => {
     play(item("TIME_STOP", { ...params, hideClock: true }, content));
     press("Arrancar");

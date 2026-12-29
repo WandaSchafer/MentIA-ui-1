@@ -114,10 +114,10 @@ export function tutorialFor(item: Pick<SessionItem, "exerciseType" | "params">):
       ],
     },
     TIME_STOP: {
-      summary: "Tocá «Arrancar» y frená el reloj lo más cerca que puedas del segundo pedido. Cuanto más cerca, más puntaje. Son cinco intentos.",
+      summary: "Tocá «Arrancar» y frená la rueda justo cuando se completa, en el segundo pedido. Cuanto más cerca, más puntaje. Son cinco intentos.",
       frames: [
         { title: "1. Mirá el objetivo", caption: "En este ejemplo hay que frenar en 7 segundos.", tiles: tiles(["0,00"]), action: "Arrancar" },
-        { title: "2. Seguí el reloj", caption: "El tiempo corre. En los niveles más altos el reloj se tapa y hay que seguir contando mentalmente.", tiles: tiles(["5,30"]) },
+        { title: "2. Mirá cómo se carga", caption: "La rueda se va llenando. En los niveles más altos se tapa y hay que seguir contando mentalmente.", tiles: tiles(["5,30"]) },
         { title: "3. Frená", caption: "Frenó en 7,10: se pasó apenas, así que suma casi todo el puntaje.", tiles: tiles(["7,10"], [0]), action: "Frenar ✓" },
       ],
     },
@@ -220,9 +220,9 @@ export function guidedStepsFor(item: Pick<SessionItem, "exerciseType" | "params"
       "Hay poco tiempo para cada uno. Si no llegás, sigue el próximo. Equivocarse es parte de practicar.",
     ],
     TIME_STOP: [
-      "Arriba dice en qué segundo hay que frenar el reloj.",
-      "Tocá «Arrancar» y el reloj empieza a correr.",
-      "Cuando creas que llegó al segundo pedido, tocá «Frenar».",
+      "Arriba dice en qué segundo hay que frenar.",
+      "Tocá «Arrancar» y la rueda empieza a cargarse.",
+      "Cuando se complete, tocá «Frenar».",
       "Cuanto más cerca quedes, más suma. Tenés cinco intentos y no hay apuro entre uno y otro.",
     ],
     TAP_LIGHT: [

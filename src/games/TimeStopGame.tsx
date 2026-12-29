@@ -39,7 +39,24 @@ function verdict(elapsed: number, target: number): string {
 }
 
 /**
- * Frená justo (TIME_STOP): corre un reloj y hay que frenarlo en el segundo pedido. Con más nivel el reloj se tapa y
+ * Rueda que se carga: se completa justo en el objetivo y, si se pasa, empieza una segunda vuelta en otro color.
+ * Sin `value` (reloj tapado) queda vacía y quieta, para no dar ninguna pista de cuánto falta.
+ */
+function StopWheel({ value, target }: { value: number | null; target: number }) {
+  const lap = value == null ? 0 : Math.min(1, value / target);
+  const over = value == null ? 0 : Math.min(1, Math.max(0, value / target - 1));
+  const arc = (part: number) => ({ pathLength: 100, strokeDasharray: `${part * 100} 100` });
+  return (
+    <svg className="stop-wheel" viewBox="0 0 100 100" aria-hidden="true" data-covered={value == null || undefined}>
+      <circle className="stop-wheel-track" cx="50" cy="50" r="44" />
+      {lap > 0 && <circle className="stop-wheel-fill" cx="50" cy="50" r="44" {...arc(lap)} />}
+      {over > 0 && <circle className="stop-wheel-over" cx="50" cy="50" r="44" {...arc(over)} />}
+    </svg>
+  );
+}
+
+/**
+ * Frená justo (TIME_STOP): una rueda se carga y hay que frenarla cuando se completa, en el segundo pedido. Con más nivel se tapa y
  * después el objetivo cambia en cada intento. Mide con el reloj del navegador (milésimas), no con los ticks de 0,1 s
  * de los otros juegos. Una pausa en medio de un intento lo reinicia.
  */
@@ -129,14 +146,17 @@ export function TimeStopGame({ item, paused, onDone, supervised = false }: GameP
       <RoundDots total={attempts} current={index} label={`Intento ${index + 1} de ${attempts}`} />
       <p className="game-prompt">Intento {index + 1} de {attempts}. <strong>Frená en {target} segundos.</strong></p>
       <div className="stop-stage" data-phase={phase} data-covered={covered || undefined}>
+        <StopWheel value={covered ? null : elapsed} target={target} />
         {/* El reloj no se anuncia a los lectores de pantalla: cambia en cada cuadro. */}
-        <span className="stop-clock" aria-hidden="true">{covered ? "?" : seconds(elapsed)}</span>
-        <span className="stop-target">{covered ? "Seguí contando" : `Objetivo ${seconds(target)}`}</span>
+        <span className="stop-reading">
+          <span className="stop-clock" aria-hidden="true">{covered ? "?" : seconds(elapsed)}</span>
+          <span className="stop-target">{covered ? "Seguí contando" : `Objetivo ${seconds(target)}`}</span>
+        </span>
       </div>
       <p className="stop-verdict" role="status">
         {phase === "result" ? verdict(elapsed, target)
           : phase === "ready" && restarted ? "Pausaste el juego: este intento empieza de nuevo."
-          : phase === "ready" && hideClock ? `El reloj se tapa a los ${visibleSeconds} segundos.` : ""}
+          : phase === "ready" && hideClock ? `La rueda se tapa a los ${visibleSeconds} segundos.` : ""}
       </p>
       {phase === "ready" && <Button key="start" block disabled={paused} onClick={start}>Arrancar</Button>}
       {phase === "running" && (

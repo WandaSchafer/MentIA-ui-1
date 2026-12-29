@@ -53,7 +53,7 @@ export function Game(props: GameProps) {
 export function levelHint(item: SessionItem): string | null {
   if (item.exerciseType === "TIME_STOP") {
     if (item.params.hideClock !== true) return null;
-    const covered = `el reloj se tapa a los ${num(item.params.visibleSeconds, 3)} segundos: seguí contando mentalmente.`;
+    const covered = `la rueda se tapa a los ${num(item.params.visibleSeconds, 3)} segundos: seguí contando mentalmente.`;
     return item.params.varied === true ? `En este nivel el objetivo cambia en cada intento y ${covered}` : `En este nivel ${covered}`;
   }
   if (item.exerciseType === "TAP_LIGHT")
