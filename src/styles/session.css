@@ -187,6 +187,24 @@
   @keyframes search-hit { 50% { transform: scale(1.15); } }
   @keyframes search-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
+  /* ---------- Secuencia inversa con filtro ---------- */
+  .reverse-grid { max-width: 22rem; }
+  .reverse-cell { cursor: pointer; }
+  .reverse-cell:disabled { cursor: default; opacity: 1; }
+  .reverse-cell[data-lit] { background: var(--cell-color, var(--action)); border-color: transparent; color: var(--palette-ink); font-size: clamp(1.4rem, 7cqi, 2.2rem); animation: search-hit 0.3s ease-out; }
+  .reverse-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; width: 100%; max-width: 24rem; margin-inline: auto; }
+  .reverse-button {
+    display: grid; place-items: center; aspect-ratio: 1; min-height: 96px; border-radius: 22px; border: 3px solid transparent;
+    background: color-mix(in srgb, var(--cell-color) 45%, transparent); color: var(--palette-ink); font-size: clamp(2.2rem, 12cqi, 3.4rem);
+    cursor: pointer; transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .reverse-button[data-lit] { background: var(--cell-color); border-color: var(--text-primary); box-shadow: 0 0 0 6px color-mix(in srgb, var(--cell-color) 35%, transparent); transform: scale(1.06); }
+  .reverse-button:active:not(:disabled) { transform: scale(0.92); background: var(--cell-color); }
+  .reverse-button:disabled { cursor: default; }
+  .reverse-button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+  .reverse-filter { display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-weight: 700; }
+  .reverse-swatch { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 8px; color: var(--palette-ink); }
+
   /* ---------- ¿Igual al anterior? ---------- */
   .speed-progress { height: 6px; border-radius: var(--size-radius-pill); background: var(--surface-sunken); overflow: hidden; }
   .speed-progress > span { display: block; height: 100%; background: var(--action); transition: width 0.2s ease; }

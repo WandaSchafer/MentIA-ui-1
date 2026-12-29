@@ -38,6 +38,34 @@ export function tutorialFor(item: Pick<SessionItem, "exerciseType" | "params">):
       ],
     };
   }
+  if (type === "REVERSE_SEQUENCE" && item.params.mode === "buttons") {
+    return {
+      summary: "Los botones se encienden de a uno, cada uno con su color y su sonido. Cuando terminen, tocalos al revés: empezá por el último que se encendió. No hay apuro.",
+      frames: [
+        { title: "Mirá el primero", caption: "Se enciende el botón naranja ▲.", tiles: tiles(["▲", "●"], [0]) },
+        { title: "Mirá el segundo", caption: "Después se enciende el celeste ●.", tiles: tiles(["▲", "●"], [1]) },
+        { title: "Tu turno · tocá ●", caption: "Al revés: primero el último que se encendió, el celeste ●.", tiles: tiles(["▲", "●"], [1]), action: "Toque en ●" },
+        { title: "Tu turno · tocá ▲", caption: "Y después el naranja ▲. Ya está: confirmá.", tiles: tiles(["▲", "●"], [0]), action: "Confirmar respuesta" },
+      ],
+    };
+  }
+  if (type === "REVERSE_SEQUENCE" && item.params.mode === "grid") {
+    const cells = (lit: number, text = "●") => Array.from({ length: 9 }, (_, i): DemoTile => ({ text: i === lit ? text : "", selected: i === lit }));
+    const frames: DemoFrame[] = [
+      { title: "Mirá la primera", caption: "Se enciende la casilla de arriba a la izquierda.", tiles: cells(0), grid: true },
+      { title: "Mirá la segunda", caption: "Después, la del centro.", tiles: cells(4), grid: true },
+      { title: "Mirá la tercera", caption: "Y por último, la de abajo a la derecha.", tiles: cells(8), grid: true },
+      { title: "Tu turno", caption: "Tocalas al revés: abajo a la derecha, el centro y arriba a la izquierda. Después confirmá.", tiles: cells(8), grid: true, action: "Toque en la última" },
+    ];
+    if (item.params.distractorQuestion === true)
+      frames.splice(3, 0, { title: "Pregunta rápida", caption: "Antes de responder aparece una cuenta para distraerte. Contestala: no suma ni resta. Seguí recordando el orden.", tiles: tiles(["3 + 4 = 7"]) });
+    if (item.params.colored === true)
+      frames.splice(3, 0, { title: "Ojo con el color", caption: "Si la consigna dice «Ignorá los ▲ naranjas», esos no se tocan: repetí al revés solo los otros.", tiles: tiles(["●", "▲", "■"], [0, 2]) });
+    return {
+      summary: "Se encienden casillas de la grilla de a una. Cuando terminen, tocalas al revés: empezá por la última que se encendió. Después confirmá.",
+      frames,
+    };
+  }
   if (type === "REVERSE_SEQUENCE" || type === "AUDITORY_SEQUENCE") {
     const reverse = type === "REVERSE_SEQUENCE";
     const answer = reverse ? ["★", "●", "◆"] : ["◆", "●", "★"];
@@ -169,6 +197,23 @@ export function guidedStepsFor(item: Pick<SessionItem, "exerciseType" | "params"
       "Si son distintos, no toques nada. Esperá el siguiente.",
       ...help,
       "Equivocarse es parte de practicar. No pasa nada si te confundís.",
+    ];
+  }
+  if (type === "REVERSE_SEQUENCE" && (item.params.mode === "grid" || item.params.mode === "buttons")) {
+    const buttons = item.params.mode === "buttons";
+    const what = buttons ? "los botones" : "las casillas";
+    const delay = Number(item.params.answerDelayMs ?? 0);
+    return [
+      buttons
+        ? "Los botones se van a encender de a uno, cada uno con su color y su sonido. Solo miralos y recordá el orden."
+        : "Las casillas de la grilla se van a encender de a una. Solo miralas y recordá el orden.",
+      ...(item.params.colored === true ? ["Arriba vas a ver qué color ignorar. Esos no se tocan."] : []),
+      ...(item.params.distractorQuestion === true ? ["Antes de responder aparece una cuenta rápida para distraerte. Contestala, no suma ni resta."] : []),
+      ...(delay > 0 ? [`Cuando terminen, esperá ${Math.round(delay / 1000)} segundos. Seguí recordando el orden.`] : []),
+      `Cuando te toque, tocá ${what} al revés: empezá por ${buttons ? "el último que se encendió" : "la última que se encendió"}.`,
+      "Si tocaste uno que no querías, usá «Deshacer».",
+      "Cuando tengas todos, tocá «Confirmar respuesta». Si te acercás, también suma.",
+      ...(buttons ? ["No hay apuro. Equivocarse es parte de practicar."] : []),
     ];
   }
   if (type === "REVERSE_SEQUENCE" || type === "AUDITORY_SEQUENCE") {

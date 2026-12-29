@@ -5,6 +5,7 @@ import { Game, type GameOutcome } from "../src/games";
 import { pairsColumns } from "../src/games/MemoryPairsGame";
 import { huntPhases, searchGrid } from "../src/games/SymbolSearchGame";
 import { speedStream } from "../src/games/SpeedMatchGame";
+import { distractorQuestion, positionSequence } from "../src/games/PositionSequenceGame";
 import { guidedStepsFor, tutorialFor } from "../src/games/tutorials";
 import type { ExerciseType, SessionItem } from "../src/services/api";
 
@@ -170,5 +171,86 @@ describe("Caza de símbolos cambiante", () => {
     expect(done).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Listo, no hay más" }));
     expect(done).toHaveBeenCalled();
+  });
+});
+
+describe("Secuencia inversa con filtro (E2-27)", () => {
+  const reverse = (params: Record<string, unknown>) => ({ ...item("REVERSE_SEQUENCE", params, { symbols: ["A", "B"] }), category: "MEMORIA_TRABAJO" as const });
+
+  it("arma posiciones sin repetir seguidas y, con filtro, deja afuera justo los del color ignorado", () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const seq = positionSequence(seed, 16, 6, true, 2, true);
+      expect(seq.steps).toHaveLength(6);
+      seq.steps.forEach((s, i) => i && expect(s.cell).not.toBe(seq.steps[i - 1].cell));
+      expect(seq.steps.filter((s) => s.color === seq.ignored)).toHaveLength(2);
+      const kept = seq.steps.filter((s) => s.color !== seq.ignored).map((s) => s.cell);
+      expect(seq.expected).toEqual([...kept].reverse());
+    }
+    expect(positionSequence(3, 9, 4, false, 2, true).ignored).toBeNull();
+  });
+
+  it("grilla: se tocan las casillas al revés y el puntaje usa el largo esperado", () => {
+    vi.useFakeTimers();
+    const params = { mode: "grid", gridSize: 3, sequenceLength: 4, itemDisplayMs: 500 };
+    const seq = positionSequence(11, 9, 4, false, 0, true);
+    const done = play(reverse(params));
+    advance(4 * 500 + 200);
+    const cells = screen.getAllByRole("button", { name: /^Casilla/ });
+    expect(cells).toHaveLength(9);
+    seq.expected.forEach((cell) => fireEvent.click(cells[cell]));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar respuesta" }));
+    expect(done).toHaveBeenCalledWith(expect.objectContaining({
+      isCorrect: true, accuracy: 1, metrics: expect.objectContaining({ length: 4, substitutions: 0 }),
+    }));
+  });
+
+  it("filtro de color: avisa qué ignorar y pide solo los otros", () => {
+    vi.useFakeTimers();
+    const seq = positionSequence(11, 16, 6, true, 2, true);
+    const done = play(reverse({ mode: "grid", gridSize: 4, sequenceLength: 6, itemDisplayMs: 500, colored: true, ignoreCount: 2 }));
+    expect(screen.getByText(/Ignorá los/)).toBeTruthy();
+    advance(6 * 500 + 200);
+    expect(screen.getByText("0 de 4")).toBeTruthy();
+    const cells = screen.getAllByRole("button", { name: /^Casilla/ });
+    seq.expected.forEach((cell) => fireEvent.click(cells[cell]));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar respuesta" }));
+    expect(done.mock.calls[0][0].metrics).toMatchObject({ length: 4 });
+    expect(done.mock.calls[0][0].isCorrect).toBe(true);
+  });
+
+  it("pregunta que distrae: se contesta y después se responde la secuencia, sin métricas nuevas", () => {
+    vi.useFakeTimers();
+    const done = play(reverse({ mode: "grid", gridSize: 4, sequenceLength: 3, itemDisplayMs: 500, distractorQuestion: true }));
+    advance(3 * 500 + 200);
+    const q = distractorQuestion(11);
+    expect(screen.getByText(new RegExp(q.text.replace(/[?+]/g, "\\$&")))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: String(q.answer) }));
+    advance(700);
+    const cells = screen.getAllByRole("button", { name: /^Casilla/ });
+    positionSequence(11, 16, 3, false, 0, true).expected.forEach((cell) => fireEvent.click(cells[cell]));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar respuesta" }));
+    expect(Object.keys(done.mock.calls[0][0].metrics!).sort())
+      .toEqual(["correctPositions", "insertions", "length", "omissions", "substitutions", "transpositions"]);
+  });
+
+  it("supervisado: botones grandes y pausa antes de poder responder", () => {
+    vi.useFakeTimers();
+    const done = play(reverse({ mode: "buttons", buttons: 4, sequenceLength: 2, itemDisplayMs: 1500, answerDelayMs: 3000 }));
+    expect(screen.getAllByRole("button", { name: /^Botón/ })).toHaveLength(4);
+    advance(2 * 1500 + 200);
+    expect(screen.getByText(/Esperá un momento/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Confirmar respuesta" })).toBeNull();
+    advance(3100);
+    const buttons = screen.getAllByRole("button", { name: /^Botón/ });
+    positionSequence(11, 4, 2, false, 0, true).expected.forEach((cell) => fireEvent.click(buttons[cell]));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar respuesta" }));
+    expect(done).toHaveBeenCalledWith(expect.objectContaining({ isCorrect: true }));
+  });
+
+  it("tiene ejemplo y pasos para la grilla y los botones", () => {
+    for (const params of [{ mode: "grid", distractorQuestion: true, colored: true }, { mode: "buttons", answerDelayMs: 3000 }]) {
+      expect(tutorialFor({ exerciseType: "REVERSE_SEQUENCE", params }).frames.length).toBeGreaterThan(3);
+      expect(guidedStepsFor({ exerciseType: "REVERSE_SEQUENCE", params }).join(" ")).toMatch(/al revés/);
+    }
   });
 });

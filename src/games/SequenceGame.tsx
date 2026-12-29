@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Button } from "../ui";
 import { GameProps, modifierOf, num, pickAvoiding, roundLimitMs, seededRandom, strings, useActiveClock, useCountdown } from "./common";
 import { PhaseBanner, PhaseStage } from "./PhaseBanner";
+import { PositionSequenceGame } from "./PositionSequenceGame";
 import { scoreSequence } from "./sequenceScore";
 
 const GAP_MS = 250;
@@ -12,7 +13,14 @@ const GAP_MS = 250;
  * Espejo: se responde en el orden contrario al normal del juego. Contrarreloj: la respuesta tiene tiempo límite y al
  * llegar a 0 se confirma lo que haya armado (lo que falte cuenta como omisión).
  */
-export function SequenceGame({ item, paused, onDone }: GameProps) {
+export function SequenceGame(props: GameProps) {
+  // Secuencia inversa con filtro (E2-27): posiciones en una grilla o botones grandes con sonido.
+  const mode = props.item.params.mode;
+  if (mode === "grid" || mode === "buttons") return <PositionSequenceGame {...props} />;
+  return <SymbolSequenceGame {...props} />;
+}
+
+function SymbolSequenceGame({ item, paused, onDone }: GameProps) {
   const mirror = modifierOf(item) === "MIRROR";
   const limit = roundLimitMs(item);
   const reverse = (item.exerciseType === "REVERSE_SEQUENCE") !== mirror;
