@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Game, type GameOutcome } from "../src/games";
 import { pairsColumns } from "../src/games/MemoryPairsGame";
-import { searchGrid } from "../src/games/SymbolSearchGame";
+import { huntPhases, searchGrid } from "../src/games/SymbolSearchGame";
 import { speedStream } from "../src/games/SpeedMatchGame";
 import { guidedStepsFor, tutorialFor } from "../src/games/tutorials";
 import type { ExerciseType, SessionItem } from "../src/services/api";
@@ -112,5 +112,63 @@ describe("Juegos nuevos (E2-20)", () => {
     expect(pairsColumns(6)).toBe(3);
     expect(pairsColumns(12)).toBe(4);
     expect(pairsColumns(24)).toBe(6);
+  });
+});
+
+describe("Caza de símbolos cambiante", () => {
+  const content = {
+    target: "E", targets: ["E", "R"], symbols: ["F", "B", "L", "H"],
+    lookalikes: { E: ["F"], R: ["B"] },
+  };
+
+  it("cada consigna tiene su objetivo y los de las otras consignas entran como distractores", () => {
+    const phases = huntPhases(item("SYMBOL_SEARCH", { gridSize: 5, targets: 4, phases: 3, distractorKinds: 2 }, content), 5, 5);
+    expect(phases.map((p) => p.target)).toEqual(["E", "R", "E"]);
+    for (const p of phases) {
+      expect(p.grid.filter((s) => s === p.target)).toHaveLength(4);
+      const other = p.target === "E" ? "R" : "E";
+      expect(p.grid).toContain(other);
+      // Con dos tipos de distractor: el otro objetivo y uno más.
+      expect(new Set(p.grid.filter((s) => s !== p.target)).size).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("con parecidos, los distractores incluyen los que se confunden con el objetivo", () => {
+    const [first] = huntPhases(item("SYMBOL_SEARCH", { gridSize: 6, targets: 4, similar: true, distractorKinds: 1 }, content), 6, 6);
+    expect(new Set(first.grid.filter((s) => s !== "E"))).toEqual(new Set(["F"]));
+  });
+
+  it("al terminar una consigna avisa y pasa a la siguiente; el resultado suma las dos", () => {
+    vi.useFakeTimers();
+    const done = play(item("SYMBOL_SEARCH", { gridSize: 4, targets: 2, phases: 2, timeLimitMs: 20000, switchPauseMs: 1000 }, content));
+    expect(screen.getByText("Consigna 1 de 2", { exact: false })).toBeInTheDocument();
+    for (const cell of screen.getAllByRole("button", { name: /: E$/ })) fireEvent.click(cell);
+    expect(screen.getByText("¡Cambió la consigna!")).toBeInTheDocument();
+    advance(1100);
+    expect(screen.getByText("Consigna 2 de 2", { exact: false })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /: E$/ })[0]);
+    for (const cell of screen.getAllByRole("button", { name: /: R$/ })) fireEvent.click(cell);
+    fireEvent.click(screen.getByRole("button", { name: "Listo, no hay más" }));
+    const outcome = done.mock.calls[0][0];
+    expect(outcome.metrics).toEqual({ hits: 4, misses: 0, falseAlarms: 1 });
+    expect(outcome.accuracy).toBeCloseTo(3 / 4);
+  });
+
+  it("con penalización, cada error resta tiempo de la consigna", () => {
+    vi.useFakeTimers();
+    play(item("SYMBOL_SEARCH", { gridSize: 4, targets: 2, timeLimitMs: 10000, penaltyMs: 3000 }, content));
+    fireEvent.click(screen.getAllByRole("button", { name: /: [FBLHR]$/ })[0]);
+    expect(screen.getByLabelText("Tiempo restante").textContent).toBe("7 s");
+  });
+
+  it("sin tiempo no hay reloj y se termina con «Listo»", () => {
+    vi.useFakeTimers();
+    const done = play(item("SYMBOL_SEARCH", { gridCols: 3, gridRows: 4, targets: 2, timed: false }, { ...content, targets: ["E"] }));
+    expect(screen.queryByLabelText("Tiempo restante")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Casilla/ })).toHaveLength(12);
+    advance(60000);
+    expect(done).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Listo, no hay más" }));
+    expect(done).toHaveBeenCalled();
   });
 });
