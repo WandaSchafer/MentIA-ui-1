@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
-  ArrowLeftRight, ArrowRight, Brain, Ear, Eye, EyeOff, Focus, Grid3x3, Layers, Lock, Palette, Play, Repeat, Search,
-  Shapes, Shuffle, Sparkles, SquareStack, Zap,
+  ArrowLeftRight, ArrowRight, Brain, Ear, Eye, EyeOff, Focus, Grid3x3, Layers, Lightbulb, Lock, Palette, Play, Repeat, Search,
+  Shapes, Shuffle, Sparkles, SquareStack, Timer, Zap,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { categoryName, useJourney } from "../context/JourneyContext";
@@ -22,6 +22,8 @@ const gameIcons: Record<string, typeof Brain> = {
   MEMORY_PAIRS: SquareStack,
   SYMBOL_SEARCH: Search,
   SPEED_MATCH: Zap,
+  TIME_STOP: Timer,
+  TAP_LIGHT: Lightbulb,
 };
 /** Juegos en los que hay que distinguir colores: se esconden si la persona lo pidió en su perfil. */
 const colorGames = new Set(["STROOP"]);

@@ -202,6 +202,41 @@
   .speed-answer svg { width: 22px; height: 22px; }
   .speed-answer[data-same] { background: var(--action); color: var(--text-on-action); border-color: transparent; }
 
+  /* ---------- Frená justo ---------- */
+  .stop-stage { position: relative; display: grid; place-items: center; width: min(100%, 15rem); aspect-ratio: 1; margin-inline: auto; }
+  .stop-wheel { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .stop-wheel circle { fill: none; stroke-width: 9; }
+  .stop-wheel-track { stroke: var(--surface-sunken); }
+  .stop-wheel[data-covered] .stop-wheel-track { stroke: color-mix(in srgb, var(--action) 35%, var(--surface-sunken)); stroke-dasharray: 3 6; }
+  .stop-wheel-fill { stroke: var(--action); }
+  .stop-wheel-over { stroke: var(--danger); }
+  .stop-reading { position: relative; display: grid; justify-items: center; gap: 0.35rem; }
+  .stop-clock { font-size: 3.4rem; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-display); }
+  .stop-stage[data-covered] .stop-clock { color: var(--action-text); }
+  .stop-target { color: var(--text-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stop-verdict { min-height: 1.5em; text-align: center; font-weight: 700; }
+  .stop-button {
+    width: 100%; min-height: 96px; border: 0; border-radius: var(--size-radius-card);
+    background: var(--action); color: var(--text-on-action); font: inherit; font-size: 1.5rem; font-weight: 800;
+    cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  .stop-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+
+  /* ---------- Tocá la luz ---------- */
+  .light-grid { display: grid; gap: 0.6rem; width: 100%; max-width: 24rem; margin-inline: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .light-cell {
+    position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0;
+    border-radius: var(--size-radius-cell); border: 2px solid var(--border-glass); background: var(--surface-sunken);
+    font-size: clamp(1.6rem, 9cqi, 2.6rem); line-height: 1; cursor: pointer; touch-action: manipulation;
+  }
+  /* Encendido se distingue por el dibujo y el borde, no solo por el color. Sin transición: la luz tiene que verse ya. */
+  .light-cell[data-on] { background: var(--action); border-color: var(--text-primary); }
+  .light-cell:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  .light-mark { position: absolute; inset: 0; border-radius: inherit; opacity: 0; animation: light-fade 0.35s ease-out; }
+  .light-mark[data-kind="hit"] { background: var(--success); }
+  .light-mark[data-kind="bad"] { box-shadow: inset 0 0 0 4px var(--danger); }
+  @keyframes light-fade { from { opacity: 0.8; } to { opacity: 0; } }
+
   /* ---------- nota de ánimo y progreso de nivel ---------- */
   .encouragement {
     display: flex; gap: 0.6rem; align-items: flex-start; text-align: left;
